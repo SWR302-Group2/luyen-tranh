@@ -21,10 +21,13 @@ typedef Attempt = ({
 });
 
 class ProgressStore {
-  ProgressStore([this.account]);
+  ProgressStore([
+    this.account,
+    this._api = const String.fromEnvironment('LUYEN_TRANH_API_URL'),
+  ]);
 
   final AccountSession? account;
-  static const _api = String.fromEnvironment('LUYEN_TRANH_API_URL');
+  final String _api;
   late final _prefs = SharedPreferencesAsync();
   static const _attempt = 'luyen-tranh.attempt.v1.';
   static const _calibration = 'luyen-tranh.calibration.v1.';
@@ -66,9 +69,9 @@ class ProgressStore {
       exercise: exercise,
       start: () {
         if (owner != null &&
-            instrument.id == 'dan-tranh' &&
+            instrument.code == 'dan-tranh' &&
             (tempo == 75 || tempo == 100)) {
-          registration = _register(owner, song, section, tempo);
+          registration = _register(owner, song, section, instrument, tempo);
         }
       },
       save: (score) async {
@@ -126,6 +129,7 @@ class ProgressStore {
     String owner,
     Song song,
     Section section,
+    Instrument instrument,
     int tempo,
   ) async {
     final headers = _headers(owner);
@@ -137,7 +141,8 @@ class ProgressStore {
             headers: headers,
             body: jsonEncode({
               'songVersion': '${song.code}:${song.version}',
-              'instrumentConfigVersion': 'dan-tranh:1',
+              'instrumentConfigVersion':
+                  '${instrument.code}:${instrument.version}',
               'segment': section.code,
               'tempoPercent': tempo,
             }),
