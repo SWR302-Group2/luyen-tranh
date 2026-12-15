@@ -235,16 +235,16 @@ class _AuthPageState extends State<AuthPage> {
     final notice = error.isEmpty ? _notice : error;
     final hasPassword = _recovering ? _sent : !_sent;
     final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(3),
     );
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: paper,
       appBar: AppBar(
-        shape: const Border(),
-        backgroundColor: colors.onPrimaryContainer,
-        foregroundColor: colors.onPrimary,
+        shape: const Border(bottom: BorderSide(color: line)),
+        backgroundColor: paper,
+        foregroundColor: jadeDeep,
         scrolledUnderElevation: 0,
-        title: Text('Tiếng Tranh', style: serif(22, color: colors.onPrimary)),
+        title: Text('Tiếng Tranh', style: serif(22)),
       ),
       body: SafeArea(
         top: false,
@@ -253,11 +253,9 @@ class _AuthPageState extends State<AuthPage> {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
             DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.onPrimaryContainer,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(28),
-                ),
+              decoration: const BoxDecoration(
+                color: paper,
+                border: Border(bottom: BorderSide(color: line)),
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -273,8 +271,8 @@ class _AuthPageState extends State<AuthPage> {
                             child: Text(
                               title,
                               style: theme.textTheme.headlineMedium!.copyWith(
-                                color: colors.onPrimary,
-                                fontSize: 36,
+                                color: jadeDeep,
+                                fontSize: 38,
                                 height: 1.12,
                               ),
                             ),
@@ -418,7 +416,7 @@ class _AuthPageState extends State<AuthPage> {
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 54),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(3),
                             ),
                           ),
                           onPressed: widget.account.available && !_busy

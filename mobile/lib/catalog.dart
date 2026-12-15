@@ -90,9 +90,18 @@ typedef Note = ({
 typedef Section = ({String code, String name, int firstBar, int lastBar});
 
 class Instrument {
-  const Instrument(this.id, this.name, this.pitches, this.reference);
+  const Instrument(
+    this.id,
+    this.name,
+    this.pitches,
+    this.reference, {
+    required this.code,
+    required this.version,
+  });
 
   final String id;
+  final String code;
+  final int version;
   final String name;
   final Map<(String, int), double> pitches;
   final (String symbol, int octave) reference;
@@ -199,6 +208,10 @@ class Catalog {
       );
     }
 
+    final instrumentCodes = {
+      for (final instrument in rows('instruments'))
+        instrument['id']: instrument['code'] as String,
+    };
     final instruments = rows('instrument_configs').map((row) {
       final id = row['id'] as String;
       final strings = mappings.where(
@@ -220,6 +233,8 @@ class Catalog {
                       (entry['target_hz'] as num).toDouble(),
               },
         (reference['symbol'] as String, reference['octave'] as int),
+        code: instrumentCodes[row['instrument_id']]!,
+        version: row['version'] as int,
       );
     }).toList();
     if (songs.isEmpty || instruments.isEmpty) {

@@ -67,19 +67,24 @@ class IntroPage extends StatelessWidget {
           label: const Text('Chọn bài tập'),
         ),
       ),
-      const SizedBox(height: 12),
-      for (final (icon, title, text) in _steps)
-        Panel(
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(
-              backgroundColor: mint,
-              child: Icon(icon, color: jade, size: 20),
-            ),
-            title: Text(title),
-            subtitle: Text(text),
-          ),
+      const SizedBox(height: 18),
+      Image.asset(
+        'assets/web/dien-tau-dan-tranh.webp',
+        height: 184,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        semanticLabel: 'Tay nghệ sĩ đang gảy đàn tranh',
+      ),
+      const SizedBox(height: 18),
+      for (final (icon, title, text) in _steps) ...[
+        const Divider(height: 1),
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(vertical: 6),
+          leading: Icon(icon, color: jade, size: 21),
+          title: Text(title, style: serif(20)),
+          subtitle: Text(text),
         ),
+      ],
       _heading('Đàn tranh Việt Nam'),
       Panel(
         child: Column(
@@ -136,14 +141,14 @@ class IntroPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(title, style: serif(20)),
             Text(text, style: const TextStyle(color: muted, fontSize: 13)),
           ],
         ),
       ),
       const SizedBox(width: 12),
       ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(2),
         child: Image.asset(
           asset,
           width: 108,
@@ -156,32 +161,31 @@ class IntroPage extends StatelessWidget {
   );
 
   Widget _heading(String title) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 10),
-    child: Semantics(header: true, child: Text(title, style: serif(22))),
+    padding: const EdgeInsets.only(top: 24, bottom: 12),
+    child: Semantics(header: true, child: Text(title, style: serif(27))),
   );
 
-  Widget _figure(
-    String asset,
-    String label,
-    String title,
-    String text,
-  ) => Panel(
-    padding: 0,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Image.asset(asset, semanticLabel: label, fit: BoxFit.cover),
-        Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text(text, style: const TextStyle(color: muted, fontSize: 13)),
-            ],
-          ),
+  Widget _figure(String asset, String label, String title, String text) =>
+      Panel(
+        padding: 0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Image.asset(asset, semanticLabel: label, fit: BoxFit.cover),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: serif(20)),
+                  Text(
+                    text,
+                    style: const TextStyle(color: muted, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }

@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 const jade = Color(0xff244d3d);
 const jadeDeep = Color(0xff17392c);
 const mint = Color(0xffe9efe2);
-const surface = Color(0xfffffefa);
-const line = Color(0xffd9dbd0);
-const muted = Color(0xff535e54);
+const paper = Color(0xfff8f6ed);
+const surface = Color(0xfffffcf3);
+const line = Color(0xffb9bdb0);
+const muted = Color(0xff44564a);
 const success = Color(0xff2f7650);
 const warning = Color(0xff9a5b16);
 
@@ -29,13 +30,12 @@ class Panel extends StatelessWidget {
 
   Widget _box() => Container(
     width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 12),
+    margin: const EdgeInsets.only(bottom: 10),
     padding: EdgeInsets.all(padding),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: surface,
-      border: Border.all(color: line),
-      borderRadius: BorderRadius.circular(12),
+      border: const Border(top: BorderSide(color: line)),
     ),
     // Material trong suốt để ListTile, ExpansionTile vẽ hiệu ứng chạm lên khung.
     child: Material(type: MaterialType.transparency, child: child),
@@ -85,7 +85,7 @@ class PanelHeading extends StatelessWidget {
       Icon(icon, size: 20, color: jade),
       const SizedBox(width: 8),
       Expanded(
-        child: Semantics(header: true, child: Text(title, style: serif(19))),
+        child: Semantics(header: true, child: Text(title, style: serif(21))),
       ),
       ?trailing,
     ],
@@ -125,8 +125,8 @@ class PageIntro extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        Semantics(header: true, child: Text(title, style: serif(30))),
+        const Divider(height: 18),
+        Semantics(header: true, child: Text(title, style: serif(34))),
         const SizedBox(height: 4),
         Text(text, style: const TextStyle(color: muted)),
       ],

@@ -30,17 +30,17 @@ class LuyenTranhApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ColorScheme.fromSeed(seedColor: const Color(0xff244d3d))
         .copyWith(
-          primary: const Color(0xff244d3d),
-          primaryContainer: const Color(0xffe9efe2),
-          onPrimaryContainer: const Color(0xff17392c),
-          surface: const Color(0xfffffefa),
+          primary: jade,
+          primaryContainer: mint,
+          onPrimaryContainer: jadeDeep,
+          surface: surface,
           onSurface: const Color(0xff202c26),
           onSurfaceVariant: const Color(0xff535e54),
-          outlineVariant: const Color(0xffd9dbd0),
+          outlineVariant: line,
         );
     final theme = ThemeData(
       colorScheme: colors,
-      scaffoldBackgroundColor: const Color(0xfff7f6f0),
+      scaffoldBackgroundColor: paper,
     );
     const display = 'Playfair Display';
     // Theme thành phần, thêm phông tiêu đề.
@@ -237,67 +237,39 @@ class _HomeState extends State<_Home> {
       key: const PageStorageKey('library'),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: jadeDeep,
-            borderRadius: BorderRadius.circular(12),
-            image: const DecorationImage(
-              image: AssetImage('assets/web/dien-tau-dan-tranh.webp'),
-              fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
-              colorFilter: ColorFilter.mode(
-                Color(0xb817392c),
-                BlendMode.srcOver,
-              ),
+        Semantics(
+          header: true,
+          child: Text('Tự tập đàn tranh', style: serif(38)),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Chọn bài, nghe mẫu rồi gảy theo từng đoạn. Tập với micro để biết nốt nào cần tập lại.',
+          style: TextStyle(color: muted, height: 1.5),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            FilledButton.icon(
+              key: _startGuide,
+              onPressed: () => _openLesson(catalog, catalog.songs.first),
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Bắt đầu luyện'),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Tự tập đàn tranh',
-                    style: theme.textTheme.headlineMedium!.copyWith(
-                      color: const Color(0xfffff7e5),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 7),
-                const Text(
-                  'Chọn bài, nghe mẫu rồi gảy theo từng đoạn. Tập với micro để biết nốt nào cần tập lại.',
-                  style: TextStyle(color: Color(0xffe4ebd9)),
-                ),
-                const SizedBox(height: 48),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      key: _startGuide,
-                      onPressed: () =>
-                          _openLesson(catalog, catalog.songs.first),
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('Bắt đầu luyện'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xfffff7e5),
-                        foregroundColor: jade,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _tab = 3),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xfffff7e5),
-                      ),
-                      child: const Text('Về Tiếng Tranh'),
-                    ),
-                  ],
-                ),
-              ],
+            TextButton(
+              onPressed: () => setState(() => _tab = 3),
+              child: const Text('Về Tiếng Tranh'),
             ),
-          ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Image.asset(
+          'assets/web/dien-tau-dan-tranh.webp',
+          height: MediaQuery.sizeOf(context).height < 740 ? 72 : 144,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          semanticLabel: 'Nhạc công đang gảy đàn tranh',
         ),
         const SizedBox(height: 24),
         Row(
@@ -370,7 +342,7 @@ class _HomeState extends State<_Home> {
               contentPadding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
               // Khung đúng tỉ lệ ảnh 480×228 để không bị cắt.
               leading: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(2),
                 child: Image.asset(
                   _songArt.contains(song.code)
                       ? 'assets/songs/${song.code}.png'

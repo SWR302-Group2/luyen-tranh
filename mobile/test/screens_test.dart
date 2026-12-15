@@ -91,7 +91,7 @@ void main() {
       await Catalog.load();
     });
     await tester.pumpAndSettle();
-    expect(find.text('Tự tập đàn tranh'), findsOneWidget);
+    expect(find.text('Bài tập gảy đơn').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -1,15 +1,14 @@
-// Kiểu thành phần theo shadcn/ui: viền mảnh, bo góc đều, nền phẳng.
 import 'package:material_ui/material_ui.dart';
 
 import 'widgets.dart';
 
 ThemeData appTheme(ThemeData base) {
   final colors = base.colorScheme;
-  final small = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
-  final large = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  final small = RoundedRectangleBorder(borderRadius: BorderRadius.circular(3));
+  final large = RoundedRectangleBorder(borderRadius: BorderRadius.circular(4));
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(3),
         borderSide: BorderSide(color: color, width: width),
       );
   final button = ButtonStyle(
@@ -31,14 +30,15 @@ ThemeData appTheme(ThemeData base) {
 
   return base.copyWith(
     appBarTheme: const AppBarThemeData(
-      backgroundColor: surface,
+      backgroundColor: paper,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       shape: Border(bottom: BorderSide(color: line)),
       titleTextStyle: TextStyle(
         color: jadeDeep,
-        fontSize: 19,
-        fontWeight: FontWeight.w700,
+        fontFamily: 'Playfair Display',
+        fontSize: 21,
+        fontWeight: FontWeight.w600,
       ),
     ),
     cardTheme: CardThemeData(
@@ -54,16 +54,15 @@ ThemeData appTheme(ThemeData base) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(style: button),
-    // Giống Tabs: dải nền nhạt, mục đang chọn là ô trắng.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(small),
         side: const WidgetStatePropertyAll(BorderSide(color: line)),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? surface : mint,
+          (states) => states.contains(WidgetState.selected) ? jadeDeep : paper,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? jadeDeep : muted,
+          (states) => states.contains(WidgetState.selected) ? paper : muted,
         ),
         textStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
@@ -95,7 +94,7 @@ ThemeData appTheme(ThemeData base) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 68,
-      backgroundColor: surface,
+      backgroundColor: paper,
       surfaceTintColor: Colors.transparent,
       indicatorColor: mint,
       indicatorShape: small,
