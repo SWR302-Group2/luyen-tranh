@@ -170,6 +170,10 @@ Nối đầu ra pickup hoặc `LINE OUT` của đàn vào đầu vào trên card
 2. Trên Android, mở bài tập, bấm **Hiệu chỉnh micro**, chọn card trong **Nguồn thu** rồi bấm **Bật và kiểm tra nguồn thu**. Nguồn Android cần thu được PCM mono 48 kHz.
 3. Gảy thử một dây, chọn **Hiệu chỉnh 8 nhịp** và gảy theo màn hình. App dùng lại nguồn đã chọn khi bấm **Tập với micro**. Nếu rút card, kết nối lại hoặc chọn nguồn khác rồi thử tiếp.
 
+## Kubernetes cục bộ
+
+[Chạy web, API, PostgreSQL và GoTrue trên kind](k8s/README.md).
+
 ## Triển khai Render và Vercel
 
 Dùng nhánh `dev` sau khi merge PR cấu hình deploy. Khi cần thử trước khi merge, chọn nhánh PR ở cả hai dịch vụ.

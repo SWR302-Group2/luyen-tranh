@@ -1,4 +1,5 @@
 **/bin
 **/obj
 **/.env*
+**/appsettings.json
 LuyenTranh.Test
