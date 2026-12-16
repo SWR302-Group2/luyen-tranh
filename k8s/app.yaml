@@ -1,0 +1,249 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 10000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+spec:
+  selector:
+    app: auth
+  ports:
+    - port: 9999
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail
+spec:
+  selector:
+    app: mail
+  ports:
+    - port: 1025
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail-web
+spec:
+  type: NodePort
+  selector:
+    app: mail
+  ports:
+    - port: 8025
+      nodePort: 30025
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: luyen-tranh-api:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 10000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 10000
+          env:
+            - name: ConnectionStrings__Default
+              valueFrom:
+                secretKeyRef:
+                  name: luyen-tranh
+                  key: api-connection
+            - name: Auth__Audience
+              value: authenticated
+            - name: Authentication__Schemes__Bearer__ValidIssuer
+              value: http://127.0.0.1:18080/auth/v1
+            - name: Authentication__Schemes__Bearer__SigningKeys__0__Issuer
+              value: http://127.0.0.1:18080/auth/v1
+            - name: Authentication__Schemes__Bearer__SigningKeys__0__Value
+              valueFrom:
+                secretKeyRef:
+                  name: luyen-tranh
+                  key: api-signing-key
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+spec:
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: gotrue
+          image: supabase/gotrue:v2.199.0
+          ports:
+            - containerPort: 9999
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9999
+          env:
+            - name: API_EXTERNAL_URL
+              value: http://127.0.0.1:18080/auth/v1
+            - name: GOTRUE_API_HOST
+              value: 0.0.0.0
+            - name: GOTRUE_API_PORT
+              value: "9999"
+            - name: GOTRUE_SITE_URL
+              value: http://127.0.0.1:18080
+            - name: GOTRUE_DB_DRIVER
+              value: postgres
+            - name: GOTRUE_DB_NAMESPACE
+              value: auth
+            - name: GOTRUE_DB_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: luyen-tranh
+                  key: auth-connection
+            - name: GOTRUE_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: luyen-tranh
+                  key: auth-signing-key
+            - name: GOTRUE_JWT_ISSUER
+              value: http://127.0.0.1:18080/auth/v1
+            - name: GOTRUE_JWT_AUD
+              value: authenticated
+            - name: GOTRUE_JWT_EXP
+              value: "3600"
+            - name: GOTRUE_EXTERNAL_EMAIL_ENABLED
+              value: "true"
+            - name: GOTRUE_PASSWORD_MIN_LENGTH
+              value: "8"
+            - name: GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD
+              value: "true"
+            - name: GOTRUE_MAILER_AUTOCONFIRM
+              value: "false"
+            - name: GOTRUE_MAILER_OTP_LENGTH
+              value: "6"
+            - name: GOTRUE_SMTP_HOST
+              value: mail
+            - name: GOTRUE_SMTP_PORT
+              value: "1025"
+            - name: GOTRUE_SMTP_ADMIN_EMAIL
+              value: no-reply@luyen-tranh.test
+            - name: GOTRUE_SMTP_SENDER_NAME
+              value: Luyện đàn tranh
+            - name: GOTRUE_MAILER_TEMPLATES_CONFIRMATION
+              value: http://web/auth-email/confirm.html
+            - name: GOTRUE_MAILER_TEMPLATES_MAGIC_LINK
+              value: http://web/auth-email/login.html
+            - name: GOTRUE_MAILER_TEMPLATES_RECOVERY
+              value: http://web/auth-email/recovery.html
+            - name: GOTRUE_MAILER_SUBJECTS_CONFIRMATION
+              value: Mã xác nhận đăng ký tài khoản
+            - name: GOTRUE_MAILER_SUBJECTS_MAGIC_LINK
+              value: Mã đăng nhập của bạn
+            - name: GOTRUE_MAILER_SUBJECTS_RECOVERY
+              value: Mã đặt lại mật khẩu của bạn
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mail
+spec:
+  selector:
+    matchLabels:
+      app: mail
+  template:
+    metadata:
+      labels:
+        app: mail
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.34.1
+          ports:
+            - containerPort: 1025
+            - containerPort: 8025
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8025
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: nginx
+          image: luyen-tranh-web:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+          volumeMounts:
+            - name: frontend-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: auth-files
+              mountPath: /etc/nginx/auth-email
+              readOnly: true
+      volumes:
+        - name: frontend-config
+          configMap:
+            name: frontend-config
+        - name: auth-files
+          configMap:
+            name: auth-files
+            items:
+              - key: confirm.html
+                path: confirm.html
+              - key: login.html
+                path: login.html
+              - key: recovery.html
+                path: recovery.html
