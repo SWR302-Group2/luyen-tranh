@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: migrate-
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+  ttlSecondsAfterFinished: 900
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: migration
+          image: luyen-tranh-migration:local
+          imagePullPolicy: Never
+          command: [dotnet, ef, database, update, --project, LuyenTranh.Repository, --configuration, Release, --no-build]
+          env:
+            - name: ConnectionStrings__Default
+              valueFrom:
+                secretKeyRef:
+                  name: luyen-tranh
+                  key: api-connection
